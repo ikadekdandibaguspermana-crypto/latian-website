@@ -1,0 +1,674 @@
+/* ====================================================================
+   LATIHAN.CSS — "Petualangan Belajar"
+   Edisi tampilan: MONOKROM HIJAU
+   ====================================================================
+   Arah desain: papan sirkuit / terminal premium yang ramah anak.
+   - Dasar: hitam pekat, hampir seperti malam tanpa bintang
+   - Permukaan: putih bersih untuk kartu (kontras tinggi, mudah dibaca)
+   - Aksen tunggal: hijau emerald — dipakai untuk highlight, fokus,
+     status "benar", dan elemen interaktif
+   - Tiap game (Mewarnai/Matematika/Sains) tetap punya "kepribadian"
+     lewat INTENSITAS hijau (terang/sedang/gelap), bukan warna lain,
+     supaya keseluruhan tetap terasa satu sistem yang disiplin.
+   - Font judul: "Space Grotesk" (geometris, tegas, modern)
+   - Font teks: "Manrope" (humanis, mudah dibaca, ramah)
+
+   CARA BACA CSS:
+     .nama-class {
+       properti: nilai;
+     }
+   ==================================================================== */
+
+/* ---------- VARIABEL WARNA ---------- */
+:root {
+  /* --- Netral: dasar hitam-putih sistem --- */
+  --hitam: #0A0D0C;          /* latar utama aplikasi */
+  --hitam-panel: #111614;    /* panel/permukaan gelap sekunder */
+  --hitam-garis: #1E2622;    /* garis pemisah halus di atas hitam */
+  --putih: #FFFFFF;          /* permukaan kartu */
+  --putih-redup: #F4F7F5;    /* latar dalam kartu (kotak soal, dsb) */
+  --abu-tinta: #16201B;      /* warna teks utama, hampir hitam-hijau */
+  --abu-muda: #6B7975;       /* teks sekunder/instruksi */
+  --abu-garis: #E2E8E4;      /* garis tepi lembut di atas putih */
+
+  /* --- Aksen tunggal: hijau, dengan beberapa tingkat intensitas --- */
+  --hijau: #18C974;          /* aksen utama / interaktif */
+  --hijau-terang: #4FE3A0;   /* highlight, hover, tema Mewarnai */
+  --hijau-tua: #0E8F54;      /* teks-di-atas-hijau, tema Matematika */
+  --hijau-gelap: #0B3324;    /* tema Sains, latar gelap aksen */
+  --hijau-pudar: #E6F8EE;    /* latar lembut untuk status "benar" */
+
+  --merah-lembut: #E5484D;   /* satu-satunya warna luar sistem: status "salah" */
+  --merah-pudar: #FCE9E9;
+
+  --bayangan: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --bayangan-kecil: 0 6px 16px rgba(0, 0, 0, 0.3);
+  --cincin-hijau: 0 0 0 3px rgba(24, 201, 116, 0.22);
+  --radius-besar: 24px;
+  --radius-sedang: 14px;
+}
+
+/* ---------- RESET DASAR ---------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: 'Manrope', sans-serif;
+  background: var(--hitam);
+  color: var(--putih);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+  /* tekstur grid halus, kesan papan sirkuit / terminal */
+  background-image:
+    linear-gradient(rgba(24, 201, 116, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(24, 201, 116, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* ---------- DEKORASI LATAR: partikel sinyal hijau ---------- */
+.dekorasi-langit {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.dekorasi-langit::before {
+  /* vignette radial supaya tengah layar sedikit lebih terang,
+     menarik perhatian ke kartu di tengah */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 70% 55% at 50% 40%,
+    rgba(24, 201, 116, 0.10),
+    transparent 70%
+  );
+}
+
+.partikel {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--hijau-terang);
+  box-shadow: 0 0 12px 2px rgba(79, 227, 160, 0.7);
+  opacity: 0.55;
+  animation: melayang-naik 14s linear infinite;
+}
+.p-1 { left: 8%;  bottom: -5%; animation-duration: 16s; animation-delay: 0s; }
+.p-2 { left: 22%; bottom: -5%; animation-duration: 20s; animation-delay: 3s; width: 3px; height: 3px; }
+.p-3 { left: 48%; bottom: -5%; animation-duration: 18s; animation-delay: 1.5s; }
+.p-4 { left: 72%; bottom: -5%; animation-duration: 22s; animation-delay: 5s; width: 4px; height: 4px; }
+.p-5 { left: 88%; bottom: -5%; animation-duration: 17s; animation-delay: 7s; width: 3px; height: 3px; }
+
+@keyframes melayang-naik {
+  0%   { transform: translateY(0) translateX(0); opacity: 0; }
+  10%  { opacity: 0.6; }
+  90%  { opacity: 0.4; }
+  100% { transform: translateY(-105vh) translateX(20px); opacity: 0; }
+}
+
+.garis-grid {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(to bottom, transparent, rgba(24, 201, 116, 0.12), transparent);
+}
+
+/* ---------- SISTEM HALAMAN ---------- */
+.halaman {
+  display: none;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.halaman.aktif {
+  display: flex;
+  animation: muncul 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes muncul {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- KARTU (kotak utama tiap halaman) ---------- */
+.kartu {
+  background: var(--putih);
+  border-radius: var(--radius-besar);
+  box-shadow: var(--bayangan);
+  padding: 44px 38px;
+  width: 100%;
+  max-width: 480px;
+  text-align: center;
+  border: 1px solid var(--abu-garis);
+  position: relative;
+  color: var(--abu-tinta);
+}
+
+/* garis aksen hijau tipis di tepi atas kartu — "signature element" */
+.kartu::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 64px;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, var(--hijau), var(--hijau-terang));
+}
+
+.kartu-game-aktif {
+  max-width: 560px;
+  text-align: left;
+}
+
+.maskot {
+  font-size: 4.2rem;
+  margin-bottom: 10px;
+  animation: terbang 3s ease-in-out infinite;
+  filter: drop-shadow(0 6px 14px rgba(24, 201, 116, 0.25));
+}
+.maskot-besar { font-size: 5.2rem; }
+
+@keyframes terbang {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+/* ---------- TIPOGRAFI ---------- */
+.judul-besar {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 2.1rem;
+  letter-spacing: -0.01em;
+  color: var(--abu-tinta);
+  margin-bottom: 8px;
+}
+
+.judul-sedang {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 1.6rem;
+  letter-spacing: -0.01em;
+  color: var(--abu-tinta);
+  margin-bottom: 8px;
+}
+
+.judul-game {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: var(--abu-tinta);
+}
+
+.subjudul {
+  color: var(--abu-muda);
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+
+.catatan-belajar {
+  margin-top: 24px;
+  padding: 16px 18px;
+  background: var(--abu-tinta);
+  border-left: 3px solid var(--hijau);
+  border-radius: 10px;
+  font-size: 0.82rem;
+  color: #C9D6CF;
+  text-align: left;
+  line-height: 1.55;
+}
+
+.catatan-belajar strong {
+  color: var(--hijau-terang);
+}
+
+.catatan-belajar code {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 0.8rem;
+  color: var(--hijau-terang);
+  font-family: 'Space Grotesk', monospace;
+}
+
+/* ---------- FORM NAMA ---------- */
+#form-nama {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.input-teks {
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: 15px 18px;
+  border-radius: var(--radius-sedang);
+  border: 2px solid var(--abu-garis);
+  background: var(--putih-redup);
+  color: var(--abu-tinta);
+  outline: none;
+  text-align: center;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-teks::placeholder {
+  color: #A6B2AC;
+  font-weight: 600;
+}
+
+.input-teks:focus {
+  border-color: var(--hijau);
+  box-shadow: var(--cincin-hijau);
+}
+
+/* ---------- TOMBOL UMUM ---------- */
+.tombol {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 14px 22px;
+  border-radius: var(--radius-sedang);
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.tombol:active {
+  transform: scale(0.96);
+}
+
+.tombol-utama {
+  background: var(--abu-tinta);
+  color: var(--putih);
+  box-shadow: 0 4px 0 #000;
+  position: relative;
+}
+.tombol-utama::after {
+  content: "→";
+  margin-left: 8px;
+  color: var(--hijau-terang);
+  transition: transform 0.15s ease;
+}
+.tombol-utama:hover {
+  background: #000;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #000;
+}
+.tombol-utama:hover::after {
+  transform: translateX(3px);
+}
+
+.tombol-sekunder {
+  background: var(--putih-redup);
+  color: var(--abu-tinta);
+  box-shadow: 0 4px 0 var(--abu-garis);
+  border: 1.5px solid var(--abu-garis);
+}
+.tombol-sekunder:hover {
+  transform: translateY(-2px);
+  border-color: var(--hijau);
+  color: var(--hijau-tua);
+}
+
+.tombol-kembali {
+  font-family: 'Manrope', sans-serif;
+  font-weight: 700;
+  background: none;
+  border: none;
+  color: var(--abu-muda);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 6px 12px;
+  border-radius: 8px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.tombol-kembali:hover {
+  background: var(--putih-redup);
+  color: var(--hijau-tua);
+}
+
+/* ---------- HALAMAN MENU: GRID KARTU GAME ---------- */
+.grid-menu {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.kartu-game {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  padding: 18px 20px;
+  border-radius: var(--radius-sedang);
+  border: 1.5px solid var(--abu-garis);
+  background: var(--putih-redup);
+  cursor: pointer;
+  font-family: 'Manrope', sans-serif;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.kartu-game::before {
+  /* bar aksen kiri, intensitas berbeda tiap game = "kepribadian" */
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+}
+
+.kartu-game:hover {
+  transform: translateX(3px);
+  box-shadow: var(--bayangan-kecil);
+}
+
+.kartu-game--mewarnai::before { background: var(--hijau-terang); }
+.kartu-game--mewarnai:hover   { border-color: var(--hijau-terang); }
+
+.kartu-game--matematika::before { background: var(--hijau); }
+.kartu-game--matematika:hover   { border-color: var(--hijau); }
+
+.kartu-game--sains::before { background: var(--hijau-tua); }
+.kartu-game--sains:hover   { border-color: var(--hijau-tua); }
+
+.ikon-game {
+  font-size: 2rem;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--putih);
+  border-radius: 12px;
+  border: 1px solid var(--abu-garis);
+}
+
+.teks-kartu-game {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.nama-game {
+  display: block;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--abu-tinta);
+}
+
+.desk-game {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--abu-muda);
+  font-weight: 600;
+}
+
+.panah-game {
+  font-size: 1.1rem;
+  color: var(--abu-muda);
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+.kartu-game:hover .panah-game {
+  transform: translateX(4px);
+  color: var(--hijau-tua);
+}
+
+/* ---------- HEADER DI DALAM SETIAP GAME ---------- */
+.header-game {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.instruksi-game {
+  color: var(--abu-muda);
+  font-weight: 600;
+  margin-bottom: 16px;
+  font-size: 0.95rem;
+}
+
+/* Warna tema judul per game — intensitas hijau berbeda, bukan hue lain */
+.tema-mewarnai .judul-game   { color: var(--hijau-tua); }
+.tema-matematika .judul-game { color: var(--hijau-tua); }
+.tema-sains .judul-game      { color: var(--hijau-tua); }
+
+/* ---------- PAPAN SKOR ---------- */
+.papan-skor {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.kotak-skor {
+  flex: 1;
+  background: var(--abu-tinta);
+  border-radius: 14px;
+  padding: 12px 14px;
+  text-align: center;
+}
+
+.label-skor {
+  display: block;
+  font-size: 0.72rem;
+  color: #8FA39A;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.nilai-skor {
+  display: block;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--hijau-terang);
+}
+
+/* ---------- KOTAK SOAL ---------- */
+.kotak-soal {
+  background: var(--putih-redup);
+  border: 1.5px solid var(--abu-garis);
+  border-radius: var(--radius-sedang);
+  padding: 26px 20px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.teks-soal {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 1.55rem;
+  margin-bottom: 18px;
+  color: var(--abu-tinta);
+  line-height: 1.4;
+}
+
+.grid-pilihan {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.grid-pilihan--kolom {
+  grid-template-columns: 1fr;
+}
+
+.tombol-pilihan {
+  font-family: 'Manrope', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 14px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--abu-garis);
+  background: var(--putih);
+  color: var(--abu-tinta);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.tombol-pilihan:hover {
+  transform: translateY(-2px);
+  border-color: var(--hijau);
+}
+
+.tombol-pilihan.benar {
+  background: var(--hijau-pudar);
+  border-color: var(--hijau);
+  color: var(--hijau-tua);
+}
+
+.tombol-pilihan.salah {
+  background: var(--merah-pudar);
+  border-color: var(--merah-lembut);
+  color: var(--merah-lembut);
+}
+
+.tombol-pilihan:disabled {
+  cursor: default;
+}
+
+.pesan-jawaban {
+  text-align: center;
+  font-weight: 700;
+  min-height: 24px;
+  font-size: 0.95rem;
+}
+
+/* ---------- GAME MEWARNAI ---------- */
+.palet-warna {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 18px;
+  padding: 14px;
+  background: var(--putih-redup);
+  border-radius: var(--radius-sedang);
+  border: 1.5px solid var(--abu-garis);
+}
+
+.tombol-warna {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid var(--putih);
+  cursor: pointer;
+  box-shadow: 0 0 0 2px var(--abu-garis);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tombol-warna:hover {
+  transform: scale(1.12);
+}
+
+.tombol-warna.dipilih {
+  box-shadow: 0 0 0 3px var(--hijau);
+  transform: scale(1.15);
+}
+
+.kanvas-mewarnai {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 18px;
+  background: var(--abu-tinta);
+  border-radius: var(--radius-sedang);
+  padding: 18px;
+}
+
+.kanvas-mewarnai svg {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  border-radius: 10px;
+}
+
+.area-warna {
+  cursor: pointer;
+  transition: fill 0.15s ease;
+}
+.area-warna:hover {
+  opacity: 0.85;
+}
+
+.aksi-game {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---------- HALAMAN HASIL ---------- */
+.kartu-hasil {
+  background: var(--putih);
+}
+
+.teks-hasil {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--abu-muda);
+  margin-bottom: 24px;
+}
+
+.aksi-hasil {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---------- RESPONSIF ---------- */
+@media (min-width: 480px) {
+  .aksi-hasil {
+    flex-direction: row;
+  }
+  .aksi-hasil .tombol {
+    flex: 1;
+  }
+}
+
+@media (max-width: 380px) {
+  .kartu { padding: 32px 22px; }
+  .judul-besar { font-size: 1.7rem; }
+  .papan-skor { gap: 8px; }
+}
+
+/* ---------- FOKUS KEYBOARD (aksesibilitas) ---------- */
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--hijau);
+  outline-offset: 2px;
+}
+
+/* ---------- HORMATI PENGATURAN "KURANGI GERAKAN" ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}                                                                                                                                                                                                                                                                                                                         

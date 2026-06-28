@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<!--
+  ====================================================================
+  GAME EDUKASI ANAK - "Petualangan Belajar"
+  ====================================================================
+  File ini dibuat dengan banyak KOMENTAR supaya kamu bisa belajar coding
+  sambil membaca. Komentar di HTML ditulis dengan tanda lebih-kecil seru
+  dua-strip di awal, dan dua-strip lebih-besar di akhir (lihat baris di
+  paling atas dan paling bawah blok ini sebagai contohnya).
+  Komentar di CSS ditulis dengan /* teks */
+  Komentar di JavaScript ditulis dengan // teks atau /* teks */
+
+  STRUKTUR BESAR APLIKASI INI (alurnya):
+  1. Halaman "Nama"      -> pemain mengetik nama
+  2. Halaman "Menu"      -> pemain pilih salah satu dari 3 game
+  3. Halaman "Mewarnai"  -> klik warna lalu klik bagian gambar
+  4. Halaman "Matematika"-> menjawab soal hitung secara acak
+  5. Halaman "Sains"     -> menjawab kuis pilihan ganda secara acak
+
+  Semua "halaman" sebenarnya cuma <div> yang disembunyikan/ditampilkan
+  pakai class CSS bernama "aktif". Jadi sebenarnya ini cuma 1 halaman
+  HTML, tapi terasa seperti berpindah-pindah halaman. Teknik ini
+  disebut SPA sederhana (Single Page Application).
+  ====================================================================
+-->
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Belajar dandi ganteng</title>
+
+  <!-- Google Font: kita pakai 2 jenis font supaya tampilan lebih hidup -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Semua CSS (gaya tampilan) ditaruh di file terpisah: style.css -->
+  <link rel="stylesheet" href="latihan.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       LAPISAN DEKORASI LATAR (awan & bintang berjalan pelan-pelan)
+       Ini cuma hiasan, tidak mempengaruhi jalannya game.
+  ============================================================= -->
+  <div class="dekorasi-langit" aria-hidden="true">
+    <div class="awan awan-1">☁️</div>
+    <div class="awan awan-2">☁️</div>
+    <div class="awan awan-3">☁️</div>
+  </div>
+
+  <!-- ============================================================
+       HALAMAN 1: MASUKKAN NAMA
+       id="halaman-nama" -> nanti dipanggil dari JavaScript pakai
+       document.getElementById("halaman-nama")
+  ============================================================= -->
+  <main id="halaman-nama" class="halaman aktif">
+    <div class="kartu kartu-nama">
+      <div class="maskot">🦉</div>
+      <h1 class="judul-besar">Petualangan Belajar</h1>
+      <p class="subjudul">Siapa nama pahlawan kita hari ini?</p>
+
+      <!-- 
+        Ini adalah FORM (formulir). Kita pakai <form> supaya tombol
+        "Enter" di keyboard otomatis bisa mengirim nama juga,
+        tidak hanya tombol klik.
+      -->
+      <form id="form-nama">
+        <input
+          type="text"
+          id="input-nama"
+          class="input-teks"
+          placeholder="Tulis namamu di sini..."
+          maxlength="18"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="tombol tombol-utama">
+          Mulai Berpetualang 🚀
+        </button>
+      </form>
+      <p class="catatan-belajar">
+        💡 <strong>Catatan belajar:</strong> kotak isian di atas disebut
+        <code>&lt;input&gt;</code>, dan tombolnya disebut
+        <code>&lt;button&gt;</code>. Keduanya dibungkus dalam
+        <code>&lt;form&gt;</code> agar bisa "dikirim" sekaligus.
+      </p>
+    </div>
+  </main>
+
+  <!-- ============================================================
+       HALAMAN 2: MENU PILIH GAME
+  ============================================================= -->
+  <main id="halaman-menu" class="halaman">
+    <div class="kartu kartu-menu">
+      <h2 class="judul-sedang">
+        Halo, <span id="sapaan-nama">Teman</span>! 👋
+      </h2>
+      <p class="subjudul">Mau main game apa sekarang?</p>
+
+      <div class="grid-menu">
+        <!-- 
+          data-game="mewarnai" adalah ATRIBUT DATA kustom.
+          Kita pakai ini di JavaScript untuk tahu kartu mana yang
+          diklik, tanpa harus membuat 3 fungsi terpisah.
+        -->
+        <button class="kartu-game kartu-game--mewarnai" data-game="mewarnai">
+          <span class="ikon-game">🎨</span>
+          <span class="nama-game">Mewarnai</span>
+          <span class="desk-game">Warnai gambar serumah!</span>
+        </button>
+
+        <button class="kartu-game kartu-game--matematika" data-game="matematika">
+          <span class="ikon-game">🔢</span>
+          <span class="nama-game">Matematika</span>
+          <span class="desk-game">Jawab soal hitung cepat!</span>
+        </button>
+
+        <button class="kartu-game kartu-game--sains" data-game="sains">
+          <span class="ikon-game">🔬</span>
+          <span class="nama-game">Sains</span>
+          <span class="desk-game">Kuis sains seru!</span>
+        </button>
+      </div>
+
+      <p class="catatan-belajar">
+        💡 <strong>Catatan belajar:</strong> ketiga tombol di atas punya
+        <code>class</code> yang sama (<code>kartu-game</code>) supaya
+        CSS-nya seragam, tapi <code>data-game</code> yang berbeda
+        supaya JavaScript tahu game mana yang harus dibuka.
+      </p>
+    </div>
+  </main>
+
+  <!-- ============================================================
+       HALAMAN 3: GAME MEWARNAI
+  ============================================================= -->
+  <main id="halaman-mewarnai" class="halaman">
+    <div class="kartu kartu-game-aktif tema-mewarnai">
+      <div class="header-game">
+        <button class="tombol-kembali" data-kembali="menu">← Menu</button>
+        <h2 class="judul-game">🎨 Mewarnai</h2>
+      </div>
+
+      <p class="instruksi-game">
+        Pilih warna di palet, lalu klik bagian gambar yang mau diwarnai!
+      </p>
+
+      <!-- Palet warna: setiap tombol punya warna latar berbeda -->
+      <div id="palet-warna" class="palet-warna"></div>
+
+      <!-- Tempat gambar SVG akan ditaruh oleh JavaScript -->
+      <div id="kanvas-mewarnai" class="kanvas-mewarnai"></div>
+
+      <div class="aksi-game">
+        <button id="tombol-acak-gambar" class="tombol tombol-sekunder">
+          🔄 Ganti Gambar
+        </button>
+        <button id="tombol-bersihkan" class="tombol tombol-sekunder">
+          🧹 Bersihkan
+        </button>
+      </div>
+
+      <p class="catatan-belajar">
+        💡 <strong>Catatan belajar:</strong> gambar rumah/bunga ini dibuat
+        dengan <code>SVG</code> (Scalable Vector Graphics), yaitu gambar
+        yang dibuat dari kode, bukan dari foto. Setiap bagian gambar
+        adalah elemen <code>&lt;path&gt;</code> atau <code>&lt;rect&gt;</code>
+        yang punya atribut <code>fill</code> untuk warnanya.
+      </p>
+    </div>
+  </main>
+
+  <!-- ============================================================
+       HALAMAN 4: GAME MATEMATIKA
+  ============================================================= -->
+  <main id="halaman-matematika" class="halaman">
+    <div class="kartu kartu-game-aktif tema-matematika">
+      <div class="header-game">
+        <button class="tombol-kembali" data-kembali="menu">← Menu</button>
+        <h2 class="judul-game">🔢 Matematika</h2>
+      </div>
+
+      <div class="papan-skor">
+        <div class="kotak-skor">
+          <span class="label-skor">Skor otak wkwkwk</span>
+          <span id="skor-matematika" class="nilai-skor">0</span>
+        </div>
+        <div class="kotak-skor">
+          <span class="label-skor">Soal</span>
+          <span id="nomor-soal-matematika" class="nilai-skor">1 / 10</span>
+        </div>
+      </div>
+
+      <div class="kotak-soal">
+        <p id="teks-soal-matematika" class="teks-soal">3 + 4 = ?</p>
+        <div id="pilihan-matematika" class="grid-pilihan"></div>
+      </div>
+
+      <p id="pesan-matematika" class="pesan-jawaban">&nbsp;</p>
+
+      <p class="catatan-belajar">
+        💡 <strong>Catatan belajar:</strong> soal dibuat dengan fungsi
+        <code>Math.random()</code> di JavaScript, yang menghasilkan
+        angka acak antara 0 dan 1, lalu kita ubah jadi angka bulat
+        dengan <code>Math.floor()</code>.
+      </p>
+    </div>
+  </main>
+
+  <!-- ============================================================
+       HALAMAN 5: GAME SAINS
+  ============================================================= -->
+  <main id="halaman-sains" class="halaman">
+    <div class="kartu kartu-game-aktif tema-sains">
+      <div class="header-game">
+        <button class="tombol-kembali" data-kembali="menu">← Menu</button>
+        <h2 class="judul-game">🔬 Sains</h2>
+      </div>
+
+      <div class="papan-skor">
+        <div class="kotak-skor">
+          <span class="label-skor">Skor IQ wkwkwkw</span>
+          <span id="skor-sains" class="nilai-skor">0</span>
+        </div>
+        <div class="kotak-skor">
+          <span class="label-skor">Soal</span>
+          <span id="nomor-soal-sains" class="nilai-skor">1 / 5</span>
+        </div>
+      </div>
+
+      <div class="kotak-soal">
+        <p id="teks-soal-sains" class="teks-soal">Memuat soal...</p>
+        <div id="pilihan-sains" class="grid-pilihan grid-pilihan--kolom"></div>
+      </div>
+
+      <p id="pesan-sains" class="pesan-jawaban">&nbsp;</p>
+
+      <p class="catatan-belajar">
+        💡 <strong>Catatan belajar:</strong> daftar soal sains disimpan
+        dalam sebuah <code>array</code> (daftar) berisi
+        <code>object</code> di JavaScript, lalu kita acak urutannya
+        dengan algoritma sederhana sebelum ditampilkan.
+      </p>
+    </div>
+  </main>
+
+  <!-- ============================================================
+       HALAMAN 6: HASIL / SELAMAT (muncul setelah game selesai)
+  ============================================================= -->
+  <main id="halaman-hasil" class="halaman">
+    <div class="kartu kartu-hasil">
+      <div class="maskot maskot-besar">🏆</div>
+      <h2 class="judul-sedang" id="judul-hasil">Hebat sekali!</h2>
+      <p class="teks-hasil" id="teks-hasil">Skormu: 0</p>
+      <div class="aksi-hasil">
+        <button class="tombol tombol-utama" id="tombol-main-lagi">
+          🔁 Main Lagi
+        </button>
+        <button class="tombol tombol-sekunder" data-kembali="menu">
+          🏠 Kembali ke Menu
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 
+    Semua kode JavaScript (logika game) ditaruh di file terpisah: app.js
+    Tag <script> diletakkan di akhir <body> agar HTML dimuat dulu
+    sebelum JavaScript mencoba "mencari" elemen-elemen di atas.
+  -->
+  <script src="latihan.js"></script>
+</body>
+</html>
